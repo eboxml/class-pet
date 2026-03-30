@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>班级宠物大屏</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f7f9ff;font-family:Arial;margin:0}
+.container{max-width:1400px;margin:0 auto;padding:20px}
+.title{text-align:center;font-size:32px;color:#333;margin-bottom:20px}
+.pet-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:12px}
+.pet-card{background:white;border-radius:12px;padding:10px;text-align:center;box-shadow:0 2px 8px #00000015}
+.pet-img{width:70px;height:70px;margin:0 auto}
+.pet-name{font-size:14px;margin:4px 0}
+.pet-level{font-size:12px;color:#666}
+.pet-score{font-size:14px;font-weight:bold;color:#42b983}
+.egg{animation:shake 1s infinite}
+@keyframes shake{0%,100%{transform:rotate(0deg)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+.happy{animation:bounce 1s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.sad{filter:grayscale(50%);opacity:.7}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="title">班级宠物乐园</div>
+  <div id="petGrid" class="pet-grid"></div>
+</div>
+
+<script>
+const moodClasses = {happy:'happy',normal:'',sad:'sad'}
+function render(){
+  const students = JSON.parse(localStorage.getItem('students')||'[]')
+  const grid = document.getElementById('petGrid')
+  grid.innerHTML = ''
+  students.forEach(s=>{
+    const div = document.createElement('div')
+    div.className = 'pet-card'
+    const mood = s.mood||'normal'
+    const img = s.hatched ? s.pet : 'egg.png'
+    div.innerHTML = `
+      <img src="images/${img}" class="pet-img ${s.hatched?moodClasses[mood]:'egg'}">
+      <div class="pet-name">${s.name}</div>
+      <div class="pet-level">Lv${s.level}</div>
+      <div class="pet-score">${s.score}分</div>
+    `
+    grid.appendChild(div)
+  })
+}
+window.addEventListener('storage',render)
+setInterval(render,1000)
+</script>
+</body>
+</html>
